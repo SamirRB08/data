@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="es" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bases de Datos en MySQL con XAMPP</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&amp;family=Rajdhani:wght@400;600;700&amp;family=Exo+2:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+  :root {
+    --bg: #0d0d1a;
+    --surface: #1a1a2e;
+    --surface2: #16213e;
+    --cyan: #00d4ff;
+    --cyan2: #0af5cc;
+    --white: #f0f4ff;
+    --muted: #8892b0;
+    --card: #0f3460;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; width: 100%; font-family: 'Exo 2', sans-serif; background: var(--bg); color: var(--white); overflow: hidden; }
+  .slide-wrapper { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: stretch; }
+  .slides-container { flex: 1; position: relative; overflow: hidden; }
+  .slide { position: absolute; inset: 0; display: none; flex-direction: column; overflow: hidden; background: var(--bg); }
+  .slide.active { display: flex; }
+
+  /* Nav */
+  .nav-bar { display: flex; align-items: center; justify-content: space-between; background: rgba(26,26,46,0.98); border-bottom: 1px solid rgba(0,212,255,0.2); padding: 6px 16px; flex-shrink: 0; gap: 10px; }
+  .nav-dots { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; flex: 1; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(0,212,255,0.25); cursor: pointer; transition: all 0.2s; border: none; }
+  .dot.active { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+  .nav-btn { background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.3); color: var(--cyan); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 13px; font-family: 'Exo 2', sans-serif; transition: all 0.2s; white-space: nowrap; }
+  .nav-btn:hover { background: rgba(0,212,255,0.2); }
+  .slide-counter { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+  /* Common */
+  .slide-inner { padding: 20px 32px; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .cyan { color: var(--cyan); }
+  .code-block { background: #0a0a18; border: 1px solid rgba(0,212,255,0.25); border-radius: 10px; padding: 14px 18px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.7; color: #abb2bf; position: relative; }
+  .code-block .kw { color: #c678dd; }
+  .code-block .fn { color: #61afef; }
+  .code-block .str { color: #98c379; }
+  .code-block .cm { color: #5c6370; }
+  .code-block .num { color: #d19a66; }
+  .code-block .tbl { color: var(--cyan); }
+  .tag { background: rgba(0,212,255,0.12); border: 1px solid rgba(0,212,255,0.3); color: var(--cyan); border-radius: 20px; padding: 2px 10px; font-size: 11px; font-family: 'JetBrains Mono', monospace; display: inline-block; }
+  .glow { text-shadow: 0 0 20px rgba(0,212,255,0.5); }
+  .grid-bg { background-image: linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px); background-size: 30px 30px; }
+  .section-title { font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--cyan); margin-bottom: 4px; }
+  .main-heading { font-family: 'Exo 2', sans-serif; font-size: clamp(22px, 3.5vw, 36px); font-weight: 800; line-height: 1.15; }
+  .card { background: var(--surface); border: 1px solid rgba(0,212,255,0.15); border-radius: 12px; padding: 14px 16px; }
+  .card-accent { border-left: 3px solid var(--cyan); }
+
+  /* Slide 1 - Cover */
+  #slide-1 { background: radial-gradient(ellipse at 20% 50%, #0f1f3d 0%, var(--bg) 60%); }
+  .cover-inner { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 30px; padding: 0 32px; overflow: hidden; }
+  .cover-left { flex: 1; }
+  .cover-right { flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .server-icon { position: relative; }
+  .server-ring { position: absolute; border: 1px solid rgba(0,212,255,0.2); border-radius: 50%; animation: pulse-ring 3s ease-in-out infinite; }
+
+  /* Animations */
+  @keyframes pulse-ring { 0%,100%{transform:scale(1);opacity:0.4} 50%{transform:scale(1.08);opacity:0.8} }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+  .float { animation: float 4s ease-in-out infinite; }
+  .blink { animation: blink 1s infinite; }
+
+  /* Slide 5 - Steps */
+  .step-item { display: flex; align-items: flex-start; gap: 12px; }
+  .step-num { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--cyan), var(--cyan2)); color: #0d0d1a; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: 'Exo 2',sans-serif; }
+
+  /* Slide 8 - SQL cards */
+  .sql-card { background: var(--surface2); border: 1px solid rgba(0,212,255,0.18); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .sql-badge { display: inline-block; border-radius: 6px; padding: 3px 10px; font-family: 'JetBrains Mono',monospace; font-size: 13px; font-weight: 700; }
+
+  /* Slide 9 - Diagram */
+  .table-diagram { background: #0a0a18; border: 1px solid rgba(0,212,255,0.2); border-radius: 10px; overflow: hidden; }
+  .table-head { background: var(--card); padding: 6px 12px; font-family: 'JetBrains Mono',monospace; font-size: 12px; color: var(--cyan); border-bottom: 1px solid rgba(0,212,255,0.2); font-weight: 700; }
+  .table-row { display: flex; padding: 4px 12px; font-family: 'JetBrains Mono',monospace; font-size: 11px; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .table-row:last-child { border-bottom: none; }
+  .col-type { color: var(--muted); }
+  .pk { color: #e5c07b; font-size: 10px; }
+  .fk { color: #e06c75; font-size: 10px; }
+
+  /* Scrollable */
+  .scroll-content { flex: 1; overflow-y: auto; overflow-x: hidden; }
+  .scroll-content::-webkit-scrollbar { width: 4px; }
+  .scroll-content::-webkit-scrollbar-track { background: transparent; }
+  .scroll-content::-webkit-scrollbar-thumb { background: rgba(0,212,255,0.3); border-radius: 2px; }
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full w-full">
+  <div class="slide-wrapper"><!-- NAV BAR -->
+   <div class="nav-bar"><button class="nav-btn" id="prev-btn" onclick="changeSlide(-1)">← Ant</button>
+    <div class="nav-dots" id="nav-dots"></div><span class="slide-counter" id="slide-counter">1 / 10</span> <button class="nav-btn" id="next-btn" onclick="changeSlide(1)">Sig →</button>
+   </div><!-- SLIDES -->
+   <div class="slides-container"><!-- SLIDE 1: PORTADA -->
+    <div class="slide grid-bg" id="slide-1">
+     <div style="background: linear-gradient(180deg,rgba(13,13,26,0)0%,rgba(13,13,26,0.9)100%); position:absolute; inset:0; pointer-events:none;"></div>
+     <div class="cover-inner" style="position:relative;z-index:1;">
+      <div class="cover-left">
+       <div class="section-title" style="margin-bottom:10px;">
+        • Presentación Educativa
+       </div>
+       <h1 style="font-family:'Exo 2',sans-serif;font-size:clamp(24px,4vw,44px);font-weight:800;line-height:1.1;margin-bottom:10px;">Bases de Datos en<br><span class="cyan glow">MySQL</span> con <span style="color:#ff6b35;">XAMPP</span></h1>
+       <p style="font-size:14px;color:var(--muted);margin-bottom:18px;font-family:'Rajdhani',sans-serif;font-size:16px;letter-spacing:1px;">Introducción a la Gestión de Bases de Datos</p>
+       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;"><span class="tag">MySQL 8.0</span> <span class="tag">XAMPP</span> <span class="tag">SQL</span> <span class="tag">Bachillerato</span>
+       </div>
+       <div style="height:1px;background:linear-gradient(90deg,var(--cyan),transparent);margin-bottom:16px;max-width:320px;"></div>
+       <div id="cover-teacher" style="font-size:13px;color:var(--muted);"><span id="cover-teacher-text"></span> <span id="cover-institution-text"></span> <span id="cover-year-text"></span>
+       </div>
+      </div>
+      <div class="cover-right float" style="padding: 20px;">
+       <svg width="180" height="180" viewbox="0 0 180 180" fill="none"><circle cx="90" cy="90" r="75" stroke="rgba(0,212,255,0.15)" stroke-width="1" /> <circle cx="90" cy="90" r="55" stroke="rgba(0,212,255,0.2)" stroke-width="1" /> <!-- Server stack --> <rect x="50" y="52" width="80" height="18" rx="4" fill="#0f3460" stroke="#00d4ff" stroke-width="1.5" /> <circle cx="64" cy="61" r="4" fill="#00d4ff" /> <rect x="72" y="57" width="28" height="3" rx="1.5" fill="rgba(0,212,255,0.4)" /> <rect x="72" y="62" width="18" height="2" rx="1" fill="rgba(0,212,255,0.2)" /> <rect x="50" y="76" width="80" height="18" rx="4" fill="#0f3460" stroke="#00d4ff" stroke-width="1.5" /> <circle cx="64" cy="85" r="4" fill="#0af5cc" /> <rect x="72" y="81" width="28" height="3" rx="1.5" fill="rgba(10,245,204,0.4)" /> <rect x="72" y="86" width="18" height="2" rx="1" fill="rgba(10,245,204,0.2)" /> <rect x="50" y="100" width="80" height="18" rx="4" fill="#0f3460" stroke="#00d4ff" stroke-width="1.5" /> <circle cx="64" cy="109" r="4" fill="#ff6b35" /> <rect x="72" y="105" width="28" height="3" rx="1.5" fill="rgba(255,107,53,0.4)" /> <rect x="72" y="110" width="18" height="2" rx="1" fill="rgba(255,107,53,0.2)" /> <!-- Data lines --> <line x1="90" y1="120" x2="90" y2="140" stroke="rgba(0,212,255,0.3)" stroke-width="1" stroke-dasharray="3,2" /> <circle cx="90" cy="143" r="5" fill="rgba(0,212,255,0.15)" stroke="#00d4ff" stroke-width="1" /> <!-- Brackets --> <text x="30" y="95" font-family="JetBrains Mono" font-size="28" fill="rgba(0,212,255,0.3)">
+         {
+        </text> <text x="140" y="95" font-family="JetBrains Mono" font-size="28" fill="rgba(0,212,255,0.3)">
+         }
+        </text>
+       </svg>
+      </div>
+     </div><!-- Bottom bar -->
+     <div style="background:rgba(0,212,255,0.06);border-top:1px solid rgba(0,212,255,0.15);padding:8px 32px;display:flex;gap:24px;align-items:center;position:relative;z-index:1;"><span style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;">SELECT * FROM conocimiento WHERE tema = 'MySQL';</span> <span class="blink" style="color:var(--cyan);font-family:'JetBrains Mono',monospace;font-size:14px;">|</span>
+     </div>
+    </div><!-- SLIDE 2: QUÉ ES UNA BASE DE DATOS -->
+    <div class="slide" id="slide-2">
+     <div class="slide-inner">
+      <div class="section-title">
+       Diapositiva 02
+      </div>
+      <h2 class="main-heading" style="margin-bottom:16px;">¿Qué es una <span class="cyan">Base de Datos</span>?</h2>
+      <div style="height:2px;background:linear-gradient(90deg,var(--cyan),transparent);margin-bottom:18px;max-width:400px;"></div>
+      <div class="scroll-content"><!-- Definition -->
+       <div class="card card-accent" style="margin-bottom:14px;">
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+         <div style="width:36px;height:36px;background:rgba(0,212,255,0.1);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i data-lucide="database" style="width:18px;height:18px;color:var(--cyan);"></i>
+         </div>
+         <div>
+          <div style="font-weight:700;margin-bottom:4px;font-size:15px;">
+           Definición
+          </div>
+          <p style="font-size:13px;color:var(--muted);line-height:1.6;">Una <strong style="color:var(--white);">base de datos</strong> es un conjunto organizado de información estructurada o datos, almacenados electrónicamente en un sistema informático, controlado por un Sistema Gestor de Bases de Datos (SGBD).</p>
+         </div>
+        </div>
+       </div><!-- 3 puntos clave -->
+       <div style="font-weight:700;font-size:13px;color:var(--cyan);margin-bottom:10px;letter-spacing:2px;text-transform:uppercase;font-family:'Rajdhani',sans-serif;">
+        3 Puntos Clave
+       </div>
+       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;">
+        <div class="card" style="text-align:center;">
+         <div style="margin:0 auto 8px;width:40px;height:40px;background:linear-gradient(135deg,rgba(0,212,255,0.2),rgba(0,212,255,0.05));border-radius:10px;display:flex;align-items:center;justify-content:center;"><i data-lucide="layers" style="width:20px;height:20px;color:var(--cyan);"></i>
+         </div>
+         <div style="font-weight:700;font-size:13px;margin-bottom:4px;">
+          Organización
+         </div>
+         <p style="font-size:11px;color:var(--muted);line-height:1.5;">Los datos se guardan de forma estructurada en tablas, filas y columnas.</p>
+        </div>
+        <div class="card" style="text-align:center;">
+         <div style="margin:0 auto 8px;width:40px;height:40px;background:linear-gradient(135deg,rgba(10,245,204,0.2),rgba(10,245,204,0.05));border-radius:10px;display:flex;align-items:center;justify-content:center;"><i data-lucide="search" style="width:20px;height:20px;color:#0af5cc;"></i>
+         </div>
+         <div style="font-weight:700;font-size:13px;margin-bottom:4px;">
+          Accesibilidad
+         </div>
+         <p style="font-size:11px;color:var(--muted);line-height:1.5;">Permite consultar, insertar, actualizar y eliminar datos de manera eficiente.</p>
+        </div>
+        <div class="card" style="text-align:center;">
+         <div style="margin:0 auto 8px;width:40px;height:40px;background:linear-gradient(135deg,rgba(255,107,53,0.2),rgba(255,107,53,0.05));border-radius:10px;display:flex;align-items:center;justify-content:center;"><i data-lucide="shield" style="width:20px;height:20px;color:#ff6b35;"></i>
+         </div>
+         <div style="font-weight:700;font-size:13px;margin-bottom:4px;">
+          Seguridad
+         </div>
+         <p style="font-size:11px;color:var(--muted);line-height:1.5;">Controla el acceso a la información con permisos y roles de usuario.</p>
+        </div>
+       </div><!-- Examples -->
+       <div style="background:rgba(0,212,255,0.05);border-radius:10px;padding:12px 16px;border:1px solid rgba(0,212,255,0.1);">
+        <div style="font-size:12px;font-weight:700;color:var(--cyan);margin-bottom:8px;">
+         📦 Ejemplos del mundo real
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><span class="tag">Red Social</span> <span class="tag">Tienda Online</span> <span class="tag">Banco</span> <span class="tag">Hospital</span> <span class="tag">Escuela</span> <span class="tag">Netflix</span>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- SLIDE 3: QUÉ ES XAMPP -->
+    <div class="slide" id="slide-3">
+     <div class="slide-inner">
+      <div class="section-title">
+       Diapositiva 03
+      </div>
+      <h2 class="main-heading" style="margin-bottom:6px;">¿Qué es <span style="color:#ff6b35;">XAMPP</span>?</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Paquete de software gratuito y de código abierto para desarrollo local</p>
+      <div style="height:2px;background:linear-gradient(90deg,#ff6b35,transparent);margin-bottom:18px;max-width:300px;"></div>
+      <div class="scroll-content"><!-- XAMPP acronym -->
+       <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+        <div class="card" style="border-color:rgba(255,107,53,0.3);">
+         <div style="display:flex;gap:12px;align-items:flex-start;">
+          <div style="width:44px;height:44px;background:rgba(255,107,53,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:#ff6b35;">
+           X
+          </div>
+          <div>
+           <div style="font-weight:700;font-size:15px;margin-bottom:2px;">
+            <span style="color:#ff6b35;">Apache</span> HTTP Server
+           </div>
+           <p style="font-size:12px;color:var(--muted);line-height:1.5;">Servidor web más popular del mundo. Procesa peticiones HTTP y sirve páginas web al navegador.</p><span style="font-size:10px;background:rgba(255,107,53,0.15);color:#ff6b35;padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;">puerto 80</span>
+          </div>
+         </div>
+        </div>
+        <div class="card" style="border-color:rgba(0,212,255,0.3);">
+         <div style="display:flex;gap:12px;align-items:flex-start;">
+          <div style="width:44px;height:44px;background:rgba(0,212,255,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:var(--cyan);">
+           M
+          </div>
+          <div>
+           <div style="font-weight:700;font-size:15px;margin-bottom:2px;">
+            <span class="cyan">MySQL</span> / MariaDB
+           </div>
+           <p style="font-size:12px;color:var(--muted);line-height:1.5;">Sistema de gestión de bases de datos relacional. Almacena y gestiona toda la información del sitio.</p><span style="font-size:10px;background:rgba(0,212,255,0.15);color:var(--cyan);padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;">puerto 3306</span>
+          </div>
+         </div>
+        </div>
+        <div class="card" style="border-color:rgba(155,135,245,0.3);">
+         <div style="display:flex;gap:12px;align-items:flex-start;">
+          <div style="width:44px;height:44px;background:rgba(155,135,245,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:#9b87f5;">
+           P
+          </div>
+          <div>
+           <div style="font-weight:700;font-size:15px;margin-bottom:2px;">
+            <span style="color:#9b87f5;">PHP</span>
+           </div>
+           <p style="font-size:12px;color:var(--muted);line-height:1.5;">Lenguaje de programación del lado del servidor. Genera páginas web dinámicas e interactúa con MySQL.</p><span style="font-size:10px;background:rgba(155,135,245,0.15);color:#9b87f5;padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;">v8.x</span>
+          </div>
+         </div>
+        </div>
+        <div class="card" style="border-color:rgba(10,245,204,0.3);">
+         <div style="display:flex;gap:12px;align-items:flex-start;">
+          <div style="width:44px;height:44px;background:rgba(10,245,204,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:#0af5cc;">
+           P
+          </div>
+          <div>
+           <div style="font-weight:700;font-size:15px;margin-bottom:2px;">
+            <span style="color:#0af5cc;">Perl</span>
+           </div>
+           <p style="font-size:12px;color:var(--muted);line-height:1.5;">Lenguaje de programación de propósito general. Ideal para tareas de administración y scripting del sistema.</p><span style="font-size:10px;background:rgba(10,245,204,0.15);color:#0af5cc;padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;">opcional</span>
+          </div>
+         </div>
+        </div>
+       </div>
+       <div style="margin-top:14px;background:rgba(0,212,255,0.05);border-radius:10px;padding:10px 16px;border:1px solid rgba(0,212,255,0.1);text-align:center;"><span style="font-size:12px;color:var(--muted);">🌐 Disponible para </span> <span class="tag" style="margin:0 4px;">Windows</span> <span class="tag" style="margin:0 4px;">macOS</span> <span class="tag" style="margin:0 4px;">Linux</span> <span style="font-size:12px;color:var(--muted);"> — descarga gratuita en </span> <span style="font-size:12px;color:var(--cyan);font-family:'JetBrains Mono',monospace;">apachefriends.org</span>
+       </div>
+      </div>
+     </div>
+    </div><!-- SLIDE 4: QUÉ ES MYSQL -->
+    <div class="slide" id="slide-4">
+     <div class="slide-inner">
+      <div class="section-title">
+       Diapositiva 04
+      </div>
+      <h2 class="main-heading" style="margin-bottom:6px;">¿Qué es <span class="cyan">MySQL</span>?</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">El SGBD relacional de código abierto más usado del mundo</p>
+      <div style="height:2px;background:linear-gradient(90deg,var(--cyan),transparent);margin-bottom:16px;max-width:350px;"></div>
+      <div class="scroll-content"><!-- Características grid -->
+       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">
+        <div style="background:linear-gradient(135deg,rgba(0,212,255,0.12),rgba(0,212,255,0.03));border:1px solid rgba(0,212,255,0.2);border-radius:10px;padding:12px;text-align:center;">
+         <div style="font-size:22px;margin-bottom:6px;">
+          🆓
+         </div>
+         <div style="font-weight:700;font-size:13px;color:var(--cyan);">
+          Open Source
+         </div>
+         <div style="font-size:11px;color:var(--muted);margin-top:3px;">
+          Código abierto y gratuito bajo licencia GPL
+         </div>
+        </div>
+        <div style="background:linear-gradient(135deg,rgba(10,245,204,0.12),rgba(10,245,204,0.03));border:1px solid rgba(10,245,204,0.2);border-radius:10px;padding:12px;text-align:center;">
+         <div style="font-size:22px;margin-bottom:6px;">
+          ⚡
+         </div>
+         <div style="font-weight:700;font-size:13px;color:#0af5cc;">
+          Alto Rendimiento
+         </div>
+         <div style="font-size:11px;color:var(--muted);margin-top:3px;">
+          Maneja millones de consultas por segundo
+         </div>
+        </div>
+        <div style="background:linear-gradient(135deg,rgba(155,135,245,0.12),rgba(155,135,245,0.03));border:1px solid rgba(155,135,245,0.2);border-radius:10px;padding:12px;text-align:center;">
+         <div style="font-size:22px;margin-bottom:6px;">
+          🔒
+         </div>
+         <div style="font-weight:700;font-size:13px;color:#9b87f5;">
+          Seguro
+         </div>
+         <div style="font-size:11px;color:var(--muted);margin-top:3px;">
+          Sistema avanzado de autenticación y privilegios
+         </div>
+        </div>
+        <div style="background:linear-gradient(135deg,rgba(255,107,53,0.12),rgba(255,107,53,0.03));border:1px solid rgba(255,107,53,0.2);border-radius:10px;padding:12px;text-align:center;">
+         <div style="font-size:22px;margin-bottom:6px;">
+          📦
+         </div>
+         <div style="font-weight:700;font-size:13px;color:#ff6b35;">
+          Escalable
+         </div>
+         <div style="font-size:11px;color:var(--muted);margin-top:3px;">
+          Desde proyectos pequeños hasta grandes empresas
+         </div>
+        </div>
+        <div style="background:linear-gradient(135deg,rgba(0,212,255,0.12),rgba(0,212,255,0.03));border:1px solid rgba(0,212,255,0.2);border-radius:10px;padding:12px;text-align:center;">
+         <div style="font-size:22px;margin-bottom:6px;">
+          🌍
+         </div>
+         <div style="font-weight:700;font-size:13px;color:var(--cyan);">
+          Multiplataforma
+         </div>
+         <div style="font-size:11px;color:var(--muted);margin-top:3px;">
+          Compatible con Windows, Linux y macOS
+         </div>
+        </div>
+        <div style="background:linear-gradient(135deg,rgba(10,245,204,0.12),rgba(10,245,204,0.03));border:1px solid rgba(10,245,204,0.2);border-radius:10px;padding:12px;text-align:center;">
+         <div style="font-size:22px;margin-bottom:6px;">
+          🤝
+         </div>
+         <div style="font-weight:700;font-size:13px;color:#0af5cc;">
+          Compatible
+         </div>
+         <div style="font-size:11px;color:var(--muted);margin-top:3px;">
+          PHP, Python, Java, Node.js y más
+         </div>
+        </div>
+       </div><!-- Empresas que lo usan -->
+       <div class="card" style="background:rgba(0,212,255,0.04);">
+        <div style="font-size:12px;font-weight:700;color:var(--cyan);margin-bottom:8px;letter-spacing:1px;">
+         🏢 USADO POR EMPRESAS LÍDERES
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><span class="tag">Facebook</span><span class="tag">Twitter</span><span class="tag">YouTube</span><span class="tag">Airbnb</span><span class="tag">Uber</span><span class="tag">NASA</span>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- SLIDE 5: INSTALACIÓN -->
+    <div class="slide" id="slide-5">
+     <div class="slide-inner">
+      <div class="section-title">
+       Diapositiva 05
+      </div>
+      <h2 class="main-heading" style="margin-bottom:16px;">Instalación de <span style="color:#ff6b35;">XAMPP</span></h2>
+      <div style="height:2px;background:linear-gradient(90deg,#ff6b35,transparent);margin-bottom:16px;max-width:350px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;overflow:hidden;"><!-- Steps -->
+       <div class="scroll-content" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="step-item">
+         <div class="step-num">
+          1
+         </div>
+         <div class="card" style="flex:1;padding:10px 12px;">
+          <div style="font-weight:700;font-size:13px;margin-bottom:3px;">
+           Descargar XAMPP
+          </div>
+          <p style="font-size:11px;color:var(--muted);">Visita <span style="color:var(--cyan);font-family:'JetBrains Mono',monospace;">apachefriends.org</span> y descarga el instalador para tu sistema operativo.</p>
+         </div>
+        </div>
+        <div class="step-item">
+         <div class="step-num">
+          2
+         </div>
+         <div class="card" style="flex:1;padding:10px 12px;">
+          <div style="font-weight:700;font-size:13px;margin-bottom:3px;">
+           Ejecutar el Instalador
+          </div>
+          <p style="font-size:11px;color:var(--muted);">Abre el archivo .exe descargado. Si aparece advertencia de seguridad, haz clic en "Ejecutar de todas formas".</p>
+         </div>
+        </div>
+        <div class="step-item">
+         <div class="step-num">
+          3
+         </div>
+         <div class="card" style="flex:1;padding:10px 12px;">
+          <div style="font-weight:700;font-size:13px;margin-bottom:3px;">
+           Seleccionar Componentes
+          </div>
+          <p style="font-size:11px;color:var(--muted);">Asegúrate de marcar <strong style="color:var(--white);">Apache</strong> y <strong style="color:var(--cyan);">MySQL</strong>. PHP se incluye automáticamente.</p>
+         </div>
+        </div>
+        <div class="step-item">
+         <div class="step-num">
+          4
+         </div>
+         <div class="card" style="flex:1;padding:10px 12px;">
+          <div style="font-weight:700;font-size:13px;margin-bottom:3px;">
+           Elegir Directorio
+          </div>
+          <p style="font-size:11px;color:var(--muted);">Ruta recomendada: <span style="color:#ff6b35;font-family:'JetBrains Mono',monospace;">C:\xampp</span> — evita carpetas con espacios.</p>
+         </div>
+        </div>
+        <div class="step-item">
+         <div class="step-num">
+          5
+         </div>
+         <div class="card" style="flex:1;padding:10px 12px;">
+          <div style="font-weight:700;font-size:13px;margin-bottom:3px;">
+           Iniciar Servicios
+          </div>
+          <p style="font-size:11px;color:var(--muted);">Abre el <strong style="color:#ff6b35;">XAMPP Control Panel</strong> y presiona <strong style="color:var(--cyan);">Start</strong> en Apache y MySQL.</p>
+         </div>
+        </div>
+       </div><!-- Mock control panel -->
+       <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;">
+         Panel de Control XAMPP
+        </div>
+        <div style="background:#1a1a1a;border:1px solid rgba(255,107,53,0.4);border-radius:10px;overflow:hidden;flex:1;"><!-- Title bar -->
+         <div style="background:#ff6b35;padding:6px 12px;display:flex;align-items:center;gap:6px;">
+          <div style="width:10px;height:10px;border-radius:50%;background:#ff5f57;"></div>
+          <div style="width:10px;height:10px;border-radius:50%;background:#febc2e;"></div>
+          <div style="width:10px;height:10px;border-radius:50%;background:#28c840;"></div><span style="font-size:11px;color:white;margin-left:8px;font-family:'JetBrains Mono',monospace;">XAMPP Control Panel v3.3</span>
+         </div><!-- Modules -->
+         <div style="padding:10px;">
+          <div style="font-size:10px;color:#888;margin-bottom:6px;font-family:'JetBrains Mono',monospace;">
+           Modules
+          </div><!-- Apache row -->
+          <div style="display:flex;align-items:center;gap:6px;background:rgba(40,200,64,0.08);border:1px solid rgba(40,200,64,0.2);border-radius:6px;padding:6px 8px;margin-bottom:6px;">
+           <div style="width:8px;height:8px;border-radius:50%;background:#28c840;box-shadow:0 0 6px #28c840;"></div><span style="font-size:11px;font-family:'JetBrains Mono',monospace;flex:1;color:#e0e0e0;">Apache</span> <span style="font-size:10px;color:#28c840;font-family:'JetBrains Mono',monospace;">Running</span>
+           <div style="background:rgba(255,107,53,0.2);color:#ff6b35;font-size:9px;border-radius:4px;padding:2px 6px;font-family:'JetBrains Mono',monospace;">
+            Stop
+           </div>
+           <div style="background:rgba(255,255,255,0.06);color:#ccc;font-size:9px;border-radius:4px;padding:2px 6px;font-family:'JetBrains Mono',monospace;">
+            Admin
+           </div>
+          </div><!-- MySQL row -->
+          <div style="display:flex;align-items:center;gap:6px;background:rgba(40,200,64,0.08);border:1px solid rgba(40,200,64,0.2);border-radius:6px;padding:6px 8px;margin-bottom:6px;">
+           <div style="width:8px;height:8px;border-radius:50%;background:#28c840;box-shadow:0 0 6px #28c840;"></div><span style="font-size:11px;font-family:'JetBrains Mono',monospace;flex:1;color:#e0e0e0;">MySQL</span> <span style="font-size:10px;color:#28c840;font-family:'JetBrains Mono',monospace;">Running</span>
+           <div style="background:rgba(255,107,53,0.2);color:#ff6b35;font-size:9px;border-radius:4px;padding:2px 6px;font-family:'JetBrains Mono',monospace;">
+            Stop
+           </div>
+           <div style="background:rgba(0,212,255,0.2);color:var(--cyan);font-size:9px;border-radius:4px;padding:2px 6px;font-family:'JetBrains Mono',monospace;">
+            Admin
+           </div>
+          </div><!-- FileZilla row -->
+          <div style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:6px;padding:6px 8px;">
+           <div style="width:8px;height:8px;border-radius:50%;background:#555;"></div><span style="font-size:11px;font-family:'JetBrains Mono',monospace;flex:1;color:#666;">FileZilla</span> <span style="font-size:10px;color:#555;font-family:'JetBrains Mono',monospace;">Stopped</span>
+           <div style="background:rgba(40,200,64,0.15);color:#28c840;font-size:9px;border-radius:4px;padding:2px 6px;font-family:'JetBrains Mono',monospace;">
+            Start
+           </div>
+          </div><!-- Log area -->
+          <div style="margin-top:8px;background:#0d0d0d;border-radius:6px;padding:8px;font-family:'JetBrains Mono',monospace;font-size:9px;color:#555;line-height:1.6;">
+           <div>
+            <span style="color:#28c840;">[OK]</span> Apache started on port 80
+           </div>
+           <div>
+            <span style="color:#28c840;">[OK]</span> MySQL started on port 3306
+           </div>
+           <div>
+            <span style="color:var(--cyan);">[INFO]</span> phpMyAdmin available
+           </div>
+           <div style="color:#777;">
+            Status check completed_<span class="blink" style="color:var(--cyan);">█</span>
+           </div>
+          </div>
+         </div>
+        </div><!-- phpMyAdmin note -->
+        <div style="background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.2);border-radius:8px;padding:8px 12px;font-size:11px;color:var(--muted);">
+         💡 Accede a <strong style="color:var(--cyan);font-family:'JetBrains Mono',monospace;">localhost/phpmyadmin</strong> para gestionar tu base de datos visualmente.
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- SLIDE 6: CREATE DATABASE -->
+    <div class="slide" id="slide-6">
+     <div class="slide-inner">
+      <div class="section-title">
+       Diapositiva 06
+      </div>
+      <h2 class="main-heading" style="margin-bottom:16px;">Crear una <span class="cyan">Base de Datos</span></h2>
+      <div style="height:2px;background:linear-gradient(90deg,var(--cyan),transparent);margin-bottom:18px;max-width:350px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;overflow:hidden;">
+       <div class="scroll-content" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card-accent">
+         <div style="font-weight:700;font-size:14px;margin-bottom:6px;">
+          Sintaxis básica
+         </div>
+         <div class="code-block"><span class="kw">CREATE DATABASE</span> nombre_db; <br><span class="cm">-- Con verificación:</span> <span class="kw">CREATE DATABASE IF NOT EXISTS</span> nombre_db; <br><span class="cm">-- Seleccionar la base de datos:</span> <span class="kw">USE</span> nombre_db;
+         </div>
+        </div>
+        <div class="card card-accent">
+         <div style="font-weight:700;font-size:14px;margin-bottom:6px;">
+          Ejemplo práctico
+         </div>
+         <div class="code-block"><span class="cm">-- Crear base de datos escolar</span> <span class="kw">CREATE DATABASE IF NOT EXISTS</span> <span class="tbl">escuela_db</span>; <br><span class="cm">-- Usar la base de datos</span> <span class="kw">USE</span> <span class="tbl">escuela_db</span>; <br><span class="cm">-- Ver todas las bases de datos</span> <span class="kw">SHOW DATABASES</span>;
+         </div>
+        </div>
+        <div style="background:rgba(0,212,255,0.05);border-radius:8px;padding:10px 12px;border:1px solid rgba(0,212,255,0.1);">
+         <div style="font-size:11px;color:var(--cyan);font-weight:700;margin-bottom:4px;">
+          💡 Buenas prácticas
+         </div>
+         <ul style="font-size:11px;color:var(--muted);padding-left:14px;line-height:1.8;">
+          <li>Usa nombres en minúsculas y sin espacios</li>
+          <li>Usa guiones bajos en lugar de espacios</li>
+          <li>El nombre debe describir el propósito</li>
+         </ul>
+        </div>
+       </div><!-- Visual diagram -->
+       <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">
+         Estructura visual
+        </div>
+        <div style="flex:1;background:rgba(0,212,255,0.03);border:1px solid rgba(0,212,255,0.15);border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;"><!-- Server icon -->
+         <div style="text-align:center;">
+          <div style="width:56px;height:56px;background:rgba(0,212,255,0.1);border:2px solid rgba(0,212,255,0.3);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;"><i data-lucide="server" style="width:28px;height:28px;color:var(--cyan);"></i>
+          </div>
+          <div style="font-size:11px;color:var(--muted);">
+           Servidor MySQL
+          </div>
+         </div><!-- Arrow -->
+         <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+          <div style="width:1px;height:20px;background:linear-gradient(180deg,var(--cyan),#0af5cc);"></div><i data-lucide="chevron-down" style="width:14px;height:14px;color:var(--cyan);"></i>
+         </div><!-- DB icons -->
+         <div style="display:flex;gap:12px;">
+          <div style="text-align:center;">
+           <div style="width:46px;height:46px;background:rgba(0,212,255,0.15);border:2px solid var(--cyan);border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 4px;"><i data-lucide="database" style="width:22px;height:22px;color:var(--cyan);"></i>
+           </div>
+           <div style="font-size:10px;color:var(--cyan);font-family:'JetBrains Mono',monospace;">
+            escuela_db
+           </div>
+          </div>
+          <div style="text-align:center;">
+           <div style="width:46px;height:46px;background:rgba(10,245,204,0.1);border:1px dashed rgba(10,245,204,0.4);border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 4px;"><i data-lucide="plus" style="width:22px;height:22px;color:rgba(10,245,204,0.5);"></i>
+           </div>
+           <div style="font-size:10px;color:rgba(10,245,204,0.5);font-family:'JetBrains Mono',monospace;">
+            nueva_db
+           </div>
+          </div>
+         </div>
+         <div style="font-size:11px;color:var(--muted);text-align:center;padding:8px;background:rgba(0,0,0,0.3);border-radius:8px;font-family:'JetBrains Mono',monospace;">
+          SHOW DATABASES;
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- SLIDE 7: TABLAS Y CAMPOS -->
+    <div class="slide" id="slide-7">
+     <div class="slide-inner">
+      <div class="section-title">
+       Diapositiva 07
+      </div>
+      <h2 class="main-heading" style="margin-bottom:16px;">Tablas y <span class="cyan">Campos</span></h2>
+      <div style="height:2px;background:linear-gradient(90deg,var(--cyan),transparent);margin-bottom:14px;max-width:300px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;overflow:hidden;">
+       <div class="scroll-content" style="display:flex;flex-direction:column;gap:10px;"><!-- Conceptos -->
+        <div style="display:flex;gap:8px;margin-bottom:2px;">
+         <div class="card" style="flex:1;padding:10px;text-align:center;">
+          <div style="font-size:18px;margin-bottom:4px;">
+           📋
+          </div>
+          <div style="font-weight:700;font-size:12px;color:var(--cyan);">
+           Tabla
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-top:3px;">
+           Conjunto de datos organizados en filas y columnas (como Excel)
+          </div>
+         </div>
+         <div class="card" style="flex:1;padding:10px;text-align:center;">
+          <div style="font-size:18px;margin-bottom:4px;">
+           ➡️
+          </div>
+          <div style="font-weight:700;font-size:12px;color:#0af5cc;">
+           Fila
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-top:3px;">
+           Un registro individual (ej: un estudiante específico)
+          </div>
+         </div>
+         <div class="card" style="flex:1;padding:10px;text-align:center;">
+          <div style="font-size:18px;margin-bottom:4px;">
+           ⬇️
+          </div>
+          <div style="font-weight:700;font-size:12px;color:#9b87f5;">
+           Columna
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-top:3px;">
+           Un atributo del dato (ej: nombre, edad, matrícula)
+          </div>
+         </div>
+        </div>
+        <div class="code-block" style="font-size:11px;"><span class="kw">CREATE TABLE</span> <span class="tbl">estudiantes</span> ( <span class="fn">id</span> <span class="kw">INT</span> <span class="kw">AUTO_INCREMENT</span> <span class="kw">PRIMARY KEY</span>, <span class="fn">nombre</span> <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>, <span class="fn">apellido</span> <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>, <span class="fn">edad</span> <span class="kw">INT</span>, <span class="fn">email</span> <span class="kw">VARCHAR</span>(<span class="num">150</span>) <span class="kw">UNIQUE</span>, <span class="fn">grado</span> <span class="kw">VARCHAR</span>(<span class="num">20</span>), <span class="fn">creado</span> <span class="kw">DATETIME</span> <span class="kw">DEFAULT</span> <span class="fn">NOW</span>() );
+        </div><!-- Tipos de datos -->
+        <div class="card" style="padding:10px 12px;">
+         <div style="font-size:11px;font-weight:700;color:var(--cyan);margin-bottom:6px;">
+          Tipos de datos comunes
+         </div>
+         <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;">
+           <span style="color:#c678dd;">INT</span> <span style="color:#5c6370;">— Número entero</span>
+          </div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;">
+           <span style="color:#c678dd;">VARCHAR</span> <span style="color:#5c6370;">— Texto variable</span>
+          </div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;">
+           <span style="color:#c678dd;">DATE</span> <span style="color:#5c6370;">— Solo fecha</span>
+          </div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;">
+           <span style="color:#c678dd;">DECIMAL</span> <span style="color:#5c6370;">— Decimal preciso</span>
+          </div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;">
+           <span style="color:#c678dd;">BOOLEAN</span> <span style="color:#5c6370;">— Verdad/Falso</span>
+          </div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;">
+           <span style="color:#c678dd;">TEXT</span> <span style="color:#5c6370;">— Texto largo</span>
+          </div>
+         </div>
+        </div>
+       </div><!-- Visual table -->
+       <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">
+         Tabla: estudiantes
+        </div>
+        <div style="background:#0a0a18;border:1px solid rgba(0,212,255,0.2);border-radius:10px;overflow:hidden;flex:1;display:flex;flex-direction:column;"><!-- Header -->
+         <div style="background:var(--card);display:grid;grid-template-columns:40px 1fr 1fr 50px 60px;padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--cyan);gap:4px;border-bottom:1px solid rgba(0,212,255,0.2);">
+          <div>
+           id
+          </div>
+          <div>
+           nombre
+          </div>
+          <div>
+           apellido
+          </div>
+          <div>
+           edad
+          </div>
+          <div>
+           grado
+          </div>
+         </div><!-- Rows -->
+         <div style="flex:1;overflow:auto;">
+          <div style="display:grid;grid-template-columns:40px 1fr 1fr 50px 60px;padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:10px;gap:4px;border-bottom:1px solid rgba(255,255,255,0.04);background:rgba(0,212,255,0.03);">
+           <div style="color:#e5c07b;">
+            1
+           </div>
+           <div style="color:#98c379;">
+            Ana
+           </div>
+           <div style="color:#98c379;">
+            López
+           </div>
+           <div style="color:#d19a66;">
+            16
+           </div>
+           <div style="color:#abb2bf;">
+            5to A
+           </div>
+          </div>
+          <div style="display:grid;grid-template-columns:40px 1fr 1fr 50px 60px;padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:10px;gap:4px;border-bottom:1px solid rgba(255,255,255,0.04);">
+           <div style="color:#e5c07b;">
+            2
+           </div>
+           <div style="color:#98c379;">
+            Luis
+           </div>
+           <div style="color:#98c379;">
+            Martínez
+           </div>
+           <div style="color:#d19a66;">
+            17
+           </div>
+           <div style="color:#abb2bf;">
+            5to B
+           </div>
+          </div>
+          <div style="display:grid;grid-template-columns:40px 1fr 1fr 50px 60px;padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:10px;gap:4px;border-bottom:1px solid rgba(255,255,255,0.04);background:rgba(0,212,255,0.03);">
+           <div style="color:#e5c07b;">
+            3
+           </div>
+           <div style="color:#98c379;">
+            María
+           </div>
+           <div style="color:#98c379;">
+            García
+           </div>
+           <div style="color:#d19a66;">
+            16
+           </div>
+           <div style="color:#abb2bf;">
+            6to A
+           </div>
+          </div>
+          <div style="display:grid;grid-template-columns:40px 1fr 1fr 50px 60px;padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:10px;gap:4px;">
+           <div style="color:#e5c07b;">
+            4
+           </div>
+           <div style="color:#98c379;">
+            Carlos
+           </div>
+           <div style="color:#98c379;">
+            Ruiz
+           </div>
+           <div style="color:#d19a66;">
+            18
+           </div>
+           <div style="color:#abb2bf;">
+            6to B
+           </div>
+          </div>
+         </div>
+        </div><!-- Legend -->
+        <div style="display:flex;gap:10px;font-size:10px;font-family:'JetBrains Mono',monospace;"><span><span style="color:#e5c07b;">■</span> <span style="color:var(--muted);">PK (Llave primaria)</span></span> <span><span style="color:#e06c75;">■</span> <span style="color:var(--muted);">FK (Llave foránea)</span></span> <span><span style="color:#98c379;">■</span> <span style="color:var(--muted);">VARCHAR</span></span> <span><span style="color:#d19a66;">■</span> <span style="color:var(--muted);">INT</span></span>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- SLIDE 8: COMANDOS SQL -->
+    <div class="slide" id="slide-8">
+     <div class="slide-inner">
+      <div class="section-title">
+       Diapositiva 08
+      </div>
+      <h2 class="main-heading" style="margin-bottom:16px;">Comandos Básicos <span class="cyan">SQL</span></h2>
+      <div style="height:2px;background:linear-gradient(90deg,var(--cyan),transparent);margin-bottom:16px;max-width:350px;"></div>
+      <div class="scroll-content">
+       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;"><!-- SELECT -->
+        <div class="sql-card">
+         <div style="display:flex;align-items:center;gap:8px;"><span class="sql-badge" style="background:rgba(97,175,239,0.2);color:#61afef;">SELECT</span> <span style="font-size:11px;color:var(--muted);">Consultar datos</span>
+         </div>
+         <div class="code-block" style="font-size:10.5px;padding:10px 12px;"><span class="cm">-- Todos los registros</span> <span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">estudiantes</span>; <br><span class="cm">-- Con condición</span> <span class="kw">SELECT</span> nombre, grado <span class="kw">FROM</span> <span class="tbl">estudiantes</span> <span class="kw">WHERE</span> edad = <span class="num">16</span>;
+         </div>
+         <div style="font-size:10px;color:var(--muted);background:rgba(97,175,239,0.05);padding:6px 8px;border-radius:6px;">
+          🔍 Sirve para <strong style="color:#61afef;">consultar</strong> y mostrar información existente
+         </div>
+        </div><!-- INSERT -->
+        <div class="sql-card">
+         <div style="display:flex;align-items:center;gap:8px;"><span class="sql-badge" style="background:rgba(152,195,121,0.2);color:#98c379;">INSERT</span> <span style="font-size:11px;color:var(--muted);">Agregar datos</span>
+         </div>
+         <div class="code-block" style="font-size:10.5px;padding:10px 12px;"><span class="kw">INSERT INTO</span> <span class="tbl">estudiantes</span> (nombre, apellido, edad, grado) <span class="kw">VALUES</span> (<span class="str">'Pedro'</span>, <span class="str">'Sánchez'</span>, <span class="num">17</span>, <span class="str">'5to A'</span>);
+         </div>
+         <div style="font-size:10px;color:var(--muted);background:rgba(152,195,121,0.05);padding:6px 8px;border-radius:6px;">
+          ➕ Sirve para <strong style="color:#98c379;">agregar</strong> nuevos registros a la tabla
+         </div>
+        </div><!-- UPDATE -->
+        <div class="sql-card">
+         <div style="display:flex;align-items:center;gap:8px;"><span class="sql-badge" style="background:rgba(229,192,123,0.2);color:#e5c07b;">UPDATE</span> <span style="font-size:11px;color:var(--muted);">Actualizar datos</span>
+         </div>
+         <div class="code-block" style="font-size:10.5px;padding:10px 12px;"><span class="kw">UPDATE</span> <span class="tbl">estudiantes</span> <span class="kw">SET</span> grado = <span class="str">'6to A'</span>, edad = <span class="num">18</span> <span class="kw">WHERE</span> id = <span class="num">1</span>;
+         </div>
+         <div style="font-size:10px;color:var(--muted);background:rgba(229,192,123,0.05);padding:6px 8px;border-radius:6px;">
+          ✏️ Sirve para <strong style="color:#e5c07b;">modificar</strong> datos ya existentes en la tabla
+         </div>
+        </div><!-- DELETE -->
+        <div class="sql-card">
+         <div style="display:flex;align-items:center;gap:8px;"><span class="sql-badge" style="background:rgba(224,108,117,0.2);color:#e06c75;">DELETE</span> <span style="font-size:11px;color:var(--muted);">Eliminar datos</span>
+         </div>
+         <div class="code-block" style="font-size:10.5px;padding:10px 12px;"><span class="cm">-- ¡SIEMPRE usar WHERE!</span> <span class="kw">DELETE FROM</span> <span class="tbl">estudiantes</span> <span class="kw">WHERE</span> id = <span class="num">4</span>; <br><span class="cm">-- Sin WHERE = borra TODO</span>
+         </div>
+         <div style="font-size:10px;color:var(--muted);background:rgba(224,108,117,0.05);padding:6px 8px;border-radius:6px;">
+          ⚠️ Sirve para <strong style="color:#e06c75;">eliminar</strong> registros. ¡Úsalo con cuidado!
+         </div>
+        </div>
+       </div><!-- CRUD summary -->
+       <div style="margin-top:12px;background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:10px;padding:10px 16px;display:flex;justify-content:center;gap:24px;flex-wrap:wrap;"><span style="font-size:12px;font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:2px;color:var(--muted);">CRUD = </span> <span style="font-size:12px;font-family:'JetBrains Mono',monospace;"><span style="color:#98c379;">C</span><span style="color:var(--muted);">reate (INSERT)</span></span> <span style="font-size:12px;font-family:'JetBrains Mono',monospace;"><span style="color:#61afef;">R</span><span style="color:var(--muted);">ead (SELECT)</span></span> <span style="font-size:12px;font-family:'JetBrains Mono',monospace;"><span style="color:#e5c07b;">U</span><span style="color:var(--muted);">pdate (UPDATE)</span></span> <span style="font-size:12px;font-family:'JetBrains Mono',monospace;"><span style="color:#e06c75;">D</span><span style="color:var(--muted);">elete (DELETE)</span></span>
+       </div>
+      </div>
+     </div>
+    </div><!-- SLIDE 9: EJEMPLO PRÁCTICO -->
+    <div class="slide" id="slide-9">
+     <div class="slide-inner">
+      <div class="section-title">
+       Diapositiva 09
+      </div>
+      <h2 class="main-heading" style="margin-bottom:4px;">Ejemplo <span class="cyan">Práctico</span></h2>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Mini proyecto: Registro escolar con tablas relacionadas</p>
+      <div style="height:2px;background:linear-gradient(90deg,var(--cyan),transparent);margin-bottom:12px;max-width:350px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;overflow:hidden;"><!-- Left: Diagrama tablas -->
+       <div class="scroll-content" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">
+         Diagrama de Relación
+        </div><!-- Tabla estudiantes -->
+        <div class="table-diagram">
+         <div class="table-head">
+          📋 estudiantes
+         </div>
+         <div class="table-row" style="background:rgba(229,192,123,0.07);"><span class="pk">🔑 PK</span><span style="color:#e5c07b;">id_estudiante</span><span class="col-type">INT AUTO_INC</span>
+         </div>
+         <div class="table-row">
+          <span style="width:36px;"></span><span style="color:#98c379;">nombre</span><span class="col-type">VARCHAR(100)</span>
+         </div>
+         <div class="table-row">
+          <span style="width:36px;"></span><span style="color:#98c379;">apellido</span><span class="col-type">VARCHAR(100)</span>
+         </div>
+         <div class="table-row">
+          <span style="width:36px;"></span><span style="color:#d19a66;">fecha_nac</span><span class="col-type">DATE</span>
+         </div>
+         <div class="table-row">
+          <span style="width:36px;"></span><span style="color:#98c379;">email</span><span class="col-type">VARCHAR(150)</span>
+         </div>
+        </div><!-- Relación -->
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 0;">
+         <div style="width:40px;height:1px;background:rgba(0,212,255,0.4);"></div>
+         <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--cyan);background:rgba(0,212,255,0.1);padding:3px 8px;border-radius:4px;">
+          1 : N
+         </div>
+         <div style="width:40px;height:1px;background:rgba(0,212,255,0.4);"></div>
+        </div><!-- Tabla calificaciones -->
+        <div class="table-diagram">
+         <div class="table-head">
+          📊 calificaciones
+         </div>
+         <div class="table-row" style="background:rgba(229,192,123,0.07);"><span class="pk">🔑 PK</span><span style="color:#e5c07b;">id_calif</span><span class="col-type">INT AUTO_INC</span>
+         </div>
+         <div class="table-row" style="background:rgba(224,108,117,0.07);"><span class="fk">🔗 FK</span><span style="color:#e06c75;">id_estudiante</span><span class="col-type">INT</span>
+         </div>
+         <div class="table-row">
+          <span style="width:36px;"></span><span style="color:#98c379;">materia</span><span class="col-type">VARCHAR(80)</span>
+         </div>
+         <div class="table-row">
+          <span style="width:36px;"></span><span style="color:#d19a66;">calificacion</span><span class="col-type">DECIMAL(5,2)</span>
+         </div>
+         <div class="table-row">
+          <span style="width:36px;"></span><span style="color:#d19a66;">fecha</span><span class="col-type">DATE</span>
+         </div>
+        </div>
+       </div><!-- Right: SQL code -->
+       <div class="scroll-content" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">
+         Código SQL
+        </div>
+        <div class="code-block" style="font-size:10px;padding:10px 12px;"><span class="cm">-- Base de datos escolar</span> <span class="kw">CREATE DATABASE IF NOT EXISTS</span> <span class="tbl">escuela</span>; <span class="kw">USE</span> <span class="tbl">escuela</span>; <br><span class="kw">CREATE TABLE</span> <span class="tbl">estudiantes</span> ( <span class="fn">id_estudiante</span> <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>, <span class="fn">nombre</span> <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>, <span class="fn">apellido</span> <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>, <span class="fn">fecha_nac</span> <span class="kw">DATE</span>, <span class="fn">email</span> <span class="kw">VARCHAR</span>(<span class="num">150</span>) <span class="kw">UNIQUE</span> ); <br><span class="kw">CREATE TABLE</span> <span class="tbl">calificaciones</span> ( <span class="fn">id_calif</span> <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>, <span class="fn">id_estudiante</span> <span class="kw">INT NOT NULL</span>, <span class="fn">materia</span> <span class="kw">VARCHAR</span>(<span class="num">80</span>), <span class="fn">calificacion</span> <span class="kw">DECIMAL</span>(<span class="num">5</span>,<span class="num">2</span>), <span class="fn">fecha</span> <span class="kw">DATE</span>, <span class="kw">FOREIGN KEY</span> (<span class="fn">id_estudiante</span>) <span class="kw">REFERENCES</span> <span class="tbl">estudiantes</span>(<span class="fn">id_estudiante</span>) );
+        </div><!-- JOIN example -->
+        <div class="code-block" style="font-size:10px;padding:10px 12px;"><span class="cm">-- Consulta con JOIN</span> <span class="kw">SELECT</span> e.nombre, e.apellido, c.materia, c.calificacion <span class="kw">FROM</span> <span class="tbl">estudiantes</span> e <span class="kw">INNER JOIN</span> <span class="tbl">calificaciones</span> c <span class="kw">ON</span> e.id_estudiante = c.id_estudiante <span class="kw">WHERE</span> c.calificacion &gt;= <span class="num">8.0</span> <span class="kw">ORDER BY</span> c.calificacion <span class="kw">DESC</span>;
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- SLIDE 10: RESUMEN Y CONCLUSIONES -->
+    <div class="slide" id="slide-10">
+     <div style="background:radial-gradient(ellipse at 80% 20%,#0f1f3d,var(--bg));position:absolute;inset:0;"></div>
+     <div class="slide-inner" style="position:relative;z-index:1;">
+      <div class="section-title">
+       Diapositiva 10
+      </div>
+      <h2 class="main-heading" style="margin-bottom:4px;">Resumen y <span class="cyan">Conclusiones</span></h2>
+      <div style="height:2px;background:linear-gradient(90deg,var(--cyan),transparent);margin-bottom:14px;max-width:350px;"></div>
+      <div class="scroll-content"><!-- Key points grid -->
+       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">
+        <div style="background:rgba(0,212,255,0.07);border:1px solid rgba(0,212,255,0.2);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:flex-start;"><span style="font-size:20px;flex-shrink:0;">🗄️</span>
+         <div>
+          <div style="font-weight:700;font-size:12px;color:var(--cyan);margin-bottom:3px;">
+           Base de Datos
+          </div>
+          <div style="font-size:11px;color:var(--muted);">
+           Almacén estructurado de información organizada en tablas
+          </div>
+         </div>
+        </div>
+        <div style="background:rgba(255,107,53,0.07);border:1px solid rgba(255,107,53,0.2);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:flex-start;"><span style="font-size:20px;flex-shrink:0;">🛠️</span>
+         <div>
+          <div style="font-weight:700;font-size:12px;color:#ff6b35;margin-bottom:3px;">
+           XAMPP
+          </div>
+          <div style="font-size:11px;color:var(--muted);">
+           Servidor local con Apache + MySQL + PHP integrados
+          </div>
+         </div>
+        </div>
+        <div style="background:rgba(10,245,204,0.07);border:1px solid rgba(10,245,204,0.2);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:flex-start;"><span style="font-size:20px;flex-shrink:0;">🐬</span>
+         <div>
+          <div style="font-weight:700;font-size:12px;color:#0af5cc;margin-bottom:3px;">
+           MySQL
+          </div>
+          <div style="font-size:11px;color:var(--muted);">
+           SGBD gratuito, potente y usado en la industria real
+          </div>
+         </div>
+        </div>
+        <div style="background:rgba(155,135,245,0.07);border:1px solid rgba(155,135,245,0.2);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:flex-start;"><span style="font-size:20px;flex-shrink:0;">📐</span>
+         <div>
+          <div style="font-weight:700;font-size:12px;color:#9b87f5;margin-bottom:3px;">
+           SQL
+          </div>
+          <div style="font-size:11px;color:var(--muted);">
+           Lenguaje estándar: SELECT, INSERT, UPDATE, DELETE
+          </div>
+         </div>
+        </div>
+        <div style="background:rgba(229,192,123,0.07);border:1px solid rgba(229,192,123,0.2);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:flex-start;"><span style="font-size:20px;flex-shrink:0;">🔑</span>
+         <div>
+          <div style="font-weight:700;font-size:12px;color:#e5c07b;margin-bottom:3px;">
+           Relaciones
+          </div>
+          <div style="font-size:11px;color:var(--muted);">
+           FK conecta tablas, JOIN permite consultas combinadas
+          </div>
+         </div>
+        </div>
+        <div style="background:rgba(0,212,255,0.07);border:1px solid rgba(0,212,255,0.2);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:flex-start;"><span style="font-size:20px;flex-shrink:0;">🚀</span>
+         <div>
+          <div style="font-weight:700;font-size:12px;color:var(--cyan);margin-bottom:3px;">
+           Práctica
+          </div>
+          <div style="font-size:11px;color:var(--muted);">
+           phpMyAdmin facilita la gestión visual de las BD
+          </div>
+         </div>
+        </div>
+       </div><!-- Call to action -->
+       <div style="background:linear-gradient(135deg,rgba(0,212,255,0.1),rgba(10,245,204,0.05));border:1px solid rgba(0,212,255,0.25);border-radius:12px;padding:14px 20px;margin-bottom:12px;text-align:center;">
+        <div style="font-size:16px;font-weight:800;font-family:'Exo 2',sans-serif;margin-bottom:6px;">
+         ¡Hora de <span class="cyan">Practicar</span>!
+        </div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px;">Instala XAMPP, crea tu primera base de datos y experimenta con los comandos SQL. La práctica es la clave del aprendizaje en programación.</p>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><span class="tag">1. Instalar XAMPP</span> <span class="tag">2. Crear una BD</span> <span class="tag">3. Crear tablas</span> <span class="tag">4. Insertar datos</span> <span class="tag">5. Hacer consultas</span>
+        </div>
+       </div><!-- Teacher info -->
+       <div style="background:var(--surface);border:1px solid rgba(0,212,255,0.15);border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+         <div style="width:36px;height:36px;background:rgba(0,212,255,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;"><i data-lucide="user" style="width:18px;height:18px;color:var(--cyan);"></i>
+         </div>
+         <div>
+          <div style="font-size:12px;font-weight:700;" id="summary-teacher">
+           Docente
+          </div>
+          <div style="font-size:11px;color:var(--muted);" id="summary-institution">
+           Institución
+          </div>
+         </div>
+        </div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);" id="summary-year">
+         Ciclo escolar
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- /slides-container -->
+  </div><!-- /slide-wrapper -->
+  <script>
+  lucide.createIcons();
+
+  let currentSlide = 1;
+  const totalSlides = 10;
+
+  // Build nav dots
+  const dotsContainer = document.getElementById('nav-dots');
+  for (let i = 1; i <= totalSlides; i++) {
+    const dot = document.createElement('button');
+    dot.className = 'dot' + (i === 1 ? ' active' : '');
+    dot.setAttribute('aria-label', 'Diapositiva ' + i);
+    dot.addEventListener('click', () => goToSlide(i));
+    dotsContainer.appendChild(dot);
+  }
+
+  function goToSlide(n) {
+    document.getElementById('slide-' + currentSlide).classList.remove('active');
+    dotsContainer.children[currentSlide - 1].classList.remove('active');
+    currentSlide = Math.max(1, Math.min(n, totalSlides));
+    document.getElementById('slide-' + currentSlide).classList.add('active');
+    dotsContainer.children[currentSlide - 1].classList.add('active');
+    document.getElementById('slide-counter').textContent = currentSlide + ' / ' + totalSlides;
+    lucide.createIcons();
+  }
+
+  function changeSlide(dir) { goToSlide(currentSlide + dir); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') changeSlide(-1);
+  });
+
+  // SDK Init
+  const defaultConfig = {
+    teacher_name: '',
+    institution_name: '',
+    school_year: ''
+  };
+
+  function applyConfig(config) {
+    const teacherName = config.teacher_name || defaultConfig.teacher_name;
+    const institution = config.institution_name || defaultConfig.institution_name;
+    const year = config.school_year || defaultConfig.school_year;
+
+    // Cover slide
+    const coverTeacher = document.getElementById('cover-teacher-text');
+    const coverInst = document.getElementById('cover-institution-text');
+    const coverYear = document.getElementById('cover-year-text');
+    coverTeacher.textContent = teacherName ? teacherName : '';
+    coverInst.textContent = (teacherName && institution) ? ' · ' + institution : (institution || '');
+    coverYear.textContent = year ? ' · ' + year : '';
+
+    // Summary slide
+    const sumTeacher = document.getElementById('summary-teacher');
+    const sumInst = document.getElementById('summary-institution');
+    const sumYear = document.getElementById('summary-year');
+    sumTeacher.textContent = teacherName || 'Nombre del docente';
+    sumInst.textContent = institution || 'Institución educativa';
+    sumYear.textContent = year || 'Ciclo escolar';
+  }
+
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => { applyConfig(config); },
+    mapToCapabilities: (config) => ({
+      recolorables: [],
+      borderables: [],
+      fontEditable: undefined,
+      fontSizeable: undefined
+    }),
+    mapToEditPanelValues: (config) => new Map([
+      ['teacher_name', config.teacher_name || defaultConfig.teacher_name],
+      ['institution_name', config.institution_name || defaultConfig.institution_name],
+      ['school_year', config.school_year || defaultConfig.school_year]
+    ])
+  });
+
+  applyConfig(defaultConfig);
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e23b8a8976a3d4f',t:'MTc3NDUwMjU4NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
